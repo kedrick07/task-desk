@@ -12,7 +12,7 @@ function App() {
         </p>
         <div className="status" role="status">
           <span className="status-dot" aria-hidden="true" />
-          Local scaffold ready
+          Deployed on Cloudflare
         </div>
       </section>
     </main>
