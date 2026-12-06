@@ -1,23 +1,32 @@
-import "./App.css";
+import { useEffect, useState } from "react";
+import { supabase } from "./lib/supabase";
+import Login from "./pages/Login";
+import Dashboard from "./pages/Dashboard";
 
 function App() {
-  return (
-    <main className="page">
-      <section className="welcome-card" aria-labelledby="page-title">
-        <p className="eyebrow">Student Task Manager</p>
-        <h1 id="page-title">Your study space is taking shape.</h1>
-        <p className="description">
-          This is the starting point for keeping your coursework organized.
-          Task features will be added in a later phase.
-        </p>
-        <div className="status" role="status">
-          <span className="status-dot" aria-hidden="true" />
-          Deployed on Cloudflare
-        </div>
-      </section>
-    </main>
-  );
+  const [session, setSession] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    // Restore the session and listen for authentication changes.
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (error) console.error("Could not restore session:", error);
+      setSession(data.session);
+      setLoading(false);
+    }).catch((error) => {
+      console.error("Could not restore session:", error);
+      setLoading(false);
+    });
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      (_event, session) => setSession(session),
+    );
+    return () => subscription.unsubscribe();
+  }, []);
+
+  if (loading) return <h2>Loading...</h2>;
+  if (!session) return <Login />;
+  return <Dashboard session={session} />;
 }
 
 export default App;
-

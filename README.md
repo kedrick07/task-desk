@@ -1,8 +1,7 @@
 # Student Task Manager
 
-A React and Vite scaffold for the Student Task Manager project. This phase
-contains a placeholder page only; authentication, task management, and backend
-configuration will be added in later phases.
+A React and Vite Student Task Manager with Supabase email/password
+authentication. Task management will be added in a later phase.
 
 ## Requirements
 
@@ -16,6 +15,25 @@ Install dependencies:
 ```sh
 npm install
 ```
+
+## Auth setup
+
+1. Copy `.env.example` to `.env.local` and fill in `VITE_SUPABASE_URL` and
+   `VITE_SUPABASE_PUBLISHABLE_KEY` with your Supabase project URL and
+   publishable key.
+2. In Supabase Auth settings, enable the Email provider. For the class demo,
+   turn Confirm email off; registered email addresses are **not verified**.
+   If it is on, registration may require email confirmation.
+3. Set the Supabase Site URL to the deployed app URL, and add
+   `http://localhost:5173` to the redirect URLs for local development. If Vite
+   uses a different port, add that URL too.
+4. Set the same two variables in Cloudflare Pages build settings (or the
+   equivalent Workers static-assets settings used by this project), then
+   redeploy so they are included in the build.
+
+Never put a Supabase secret or `service_role` key in any `VITE_` variable.
+
+## Running locally
 
 Start the development server:
 
