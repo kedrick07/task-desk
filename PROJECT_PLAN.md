@@ -45,8 +45,8 @@ Validate JSON, action, UUIDs and field types; use parameterized SDK operations. 
 
 1. **Scaffold and deploy early.** Add Vite starter, plain CSS, `.gitignore`, README and build commands. Connect `main` to Cloudflare Pages and verify the placeholder URL in a fresh browser.
 2. **Auth and configuration.** Create Supabase Free project; add client config and auth views. Commit `.env.example` with `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` placeholders only. Set real public values locally and in Cloudflare build settings. Verify register, login, refresh and logout.
-3. **First vertical slice.** Apply the tasks migration and owner-only read policy. Deploy the Edge Function with `create`; show the saved task and verify it survives reload. Check direct authenticated writes are denied before expanding.
-4. **Complete task actions and live updates.** Add toggle and delete, then private Realtime sync and UI states. Verify all three actions with two tabs.
+3. **First vertical slice — complete and deployed.** The tasks table, owner-only read policy and `create` Edge Function are live. The app shows saved tasks and direct authenticated browser writes are denied.
+4. **Complete task actions and live updates — implementation ready; pending application and verification.** Apply the new private Realtime migration and redeploy the `tasks` Edge Function. Verify toggle, delete and live updates with two tabs, then run the two-account isolation checks below. No hosted changes were made as part of this phase's code work.
 5. **Verify and submit.** Run build/lint, complete the checklist below, reconcile the poster, and record the working HTTPS URL, repo and any required demo or screenshots. Document schema/function deployment and auth settings in README. Confirm the free Supabase project has not paused before grading.
 
 ## Signup decision for the class demo

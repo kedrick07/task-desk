@@ -92,14 +92,88 @@ Deno.serve(async (request) => {
     || typeof payload !== "object"
     || Array.isArray(payload)
     || !("action" in payload)
-    || payload.action !== "create"
-    || !("title" in payload)
-    || typeof payload.title !== "string"
   ) {
     return jsonResponse({ error: "Invalid request." }, 400, origin);
   }
 
-  const title = payload.title.trim();
+  const body = payload as Record<string, unknown>;
+
+  if (body.action === "toggle" || body.action === "delete") {
+    if (
+      typeof body.taskId !== "string"
+      || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(body.taskId)
+      || (body.action === "toggle" && typeof body.completed !== "boolean")
+    ) {
+      return jsonResponse({ error: "Invalid request." }, 400, origin);
+    }
+
+    const adminClient = createClient(supabaseUrl, serviceRoleKey, {
+      auth: { persistSession: false },
+    });
+
+    if (body.action === "toggle") {
+      try {
+        const { data: task, error: updateError } = await adminClient
+          .from("tasks")
+          .update({ completed: body.completed })
+          .eq("id", body.taskId)
+          .eq("user_id", userId)
+          .select("id, title, completed, created_at")
+          .maybeSingle();
+
+        if (updateError) {
+          console.error("Task update failed:", updateError.message);
+          return jsonResponse({ error: "Unable to update task." }, 500, origin);
+        }
+        if (!task) {
+          return jsonResponse({ error: "Task not found." }, 404, origin);
+        }
+
+        return jsonResponse(task, 200, origin);
+      } catch (error) {
+        console.error(
+          "Task update failed:",
+          error instanceof Error ? error.message : "Unknown database error",
+        );
+        return jsonResponse({ error: "Unable to update task." }, 500, origin);
+      }
+    }
+
+    try {
+      const { data: deletedTask, error: deleteError } = await adminClient
+        .from("tasks")
+        .delete()
+        .eq("id", body.taskId)
+        .eq("user_id", userId)
+        .select("id")
+        .maybeSingle();
+
+      if (deleteError) {
+        console.error("Task deletion failed:", deleteError.message);
+        return jsonResponse({ error: "Unable to delete task." }, 500, origin);
+      }
+      if (!deletedTask) {
+        return jsonResponse({ error: "Task not found." }, 404, origin);
+      }
+
+      return jsonResponse({ success: true }, 200, origin);
+    } catch (error) {
+      console.error(
+        "Task deletion failed:",
+        error instanceof Error ? error.message : "Unknown database error",
+      );
+      return jsonResponse({ error: "Unable to delete task." }, 500, origin);
+    }
+  }
+
+  if (
+    body.action !== "create"
+    || typeof body.title !== "string"
+  ) {
+    return jsonResponse({ error: "Invalid request." }, 400, origin);
+  }
+
+  const title = body.title.trim();
   if (title.length < 1 || title.length > 100) {
     return jsonResponse(
       { error: "Title must be between 1 and 100 characters." },

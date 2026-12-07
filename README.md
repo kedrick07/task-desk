@@ -35,14 +35,16 @@ Never put a Supabase secret or `service_role` key in any `VITE_` variable.
 
 ## Tasks setup
 
-1. Apply `supabase/migrations/20261207000000_create_tasks.sql` to the Supabase
-   project, for example by running its SQL in the Supabase SQL Editor.
+1. Apply the migrations in `supabase/migrations/` to the Supabase project in
+   filename order, for example by running their SQL in the Supabase SQL Editor.
+   The Phase 4 migration configures private per-user task change broadcasts.
 2. Deploy the `tasks` Edge Function using the Supabase CLI. The function uses
    the project's `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and
    `SUPABASE_SERVICE_ROLE_KEY` server environment variables. Never expose the
    service-role key to the browser or commit it to the repository.
-3. Sign in and create a task. The app reads tasks through the authenticated
-   Supabase client; task creation goes through the Edge Function.
+3. Sign in and create, toggle, or delete a task. The app reads tasks through
+   the authenticated Supabase client; all task mutations go through the Edge
+   Function.
 
 ### Phase 3 security checks
 
@@ -54,6 +56,14 @@ Never put a Supabase secret or `service_role` key in any `VITE_` variable.
   neither may access or create task data.
 - Invoke create as A with a forged `user_id` for B; the saved task must belong
   to A. Whitespace-only and over-100-character titles must be rejected.
+
+### Phase 4 verification
+
+- Sign in to the same account in two tabs. Create, toggle, and delete in one tab
+  and confirm the other tab updates without reloading.
+- Sign in as A and B in separate sessions. Confirm B cannot receive A's task
+  updates, and cross-owner toggle and delete requests return the same generic
+  404 as missing tasks without changing A's data.
 
 ## Running locally
 

@@ -1,48 +1,74 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { supabase } from "../lib/supabase";
-import { createTask, listTasks } from "../lib/tasks";
+import { createTask, deleteTask, listTasks, toggleTask } from "../lib/tasks";
 import "../App.css";
 
 export default function Dashboard({ session }) {
   const [tasks, setTasks] = useState([]);
-  const [tasksUserId, setTasksUserId] = useState(null);
   const [title, setTitle] = useState("");
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [createError, setCreateError] = useState("");
+  const [taskActionError, setTaskActionError] = useState("");
   const [logoutError, setLogoutError] = useState("");
   const [creating, setCreating] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
-  const [reloadKey, setReloadKey] = useState(0);
+  const [savingTaskIds, setSavingTaskIds] = useState(() => new Set());
+  const savingTaskIdsRef = useRef(new Set());
+  const refreshTasksRef = useRef(null);
 
   useEffect(() => {
     let cancelled = false;
+    let requestId = 0;
+    const userId = session.user.id;
 
     async function loadTasks() {
+      if (cancelled) return;
+      const currentRequestId = ++requestId;
       setLoading(true);
       setLoadError("");
 
       try {
         const userTasks = await listTasks();
-        if (!cancelled) {
+        if (!cancelled && currentRequestId === requestId) {
           setTasks(userTasks);
-          setTasksUserId(session.user.id);
         }
       } catch {
-        if (!cancelled) {
-          setTasksUserId(session.user.id);
+        if (!cancelled && currentRequestId === requestId) {
+          setTasks([]);
           setLoadError("Unable to load tasks. Please try again.");
         }
       } finally {
-        if (!cancelled) setLoading(false);
+        if (!cancelled && currentRequestId === requestId) setLoading(false);
       }
     }
 
+    refreshTasksRef.current = loadTasks;
     void loadTasks();
+
+    const channel = supabase
+      .channel(`tasks:${userId}`, { config: { private: true } })
+      .on("broadcast", { event: "task_changed" }, () => {
+        void loadTasks();
+      })
+      .subscribe((status) => {
+        if (status === "SUBSCRIBED") void loadTasks();
+      });
+
     return () => {
       cancelled = true;
+      if (refreshTasksRef.current === loadTasks) refreshTasksRef.current = null;
+      void supabase.removeChannel(channel);
     };
-  }, [session.user.id, reloadKey]);
+  }, [session.user.id]);
+
+  function setTaskSaving(taskId, isSaving) {
+    const nextSavingTaskIds = new Set(savingTaskIdsRef.current);
+    if (isSaving) nextSavingTaskIds.add(taskId);
+    else nextSavingTaskIds.delete(taskId);
+    savingTaskIdsRef.current = nextSavingTaskIds;
+    setSavingTaskIds(nextSavingTaskIds);
+  }
 
   async function handleCreate(event) {
     event.preventDefault();
@@ -52,11 +78,47 @@ export default function Dashboard({ session }) {
     try {
       await createTask(title.trim());
       setTitle("");
-      setReloadKey((key) => key + 1);
+      void refreshTasksRef.current?.();
     } catch {
       setCreateError("Unable to save task. Please try again.");
     } finally {
       setCreating(false);
+    }
+  }
+
+  async function handleToggle(task) {
+    setTaskActionError("");
+    setTaskSaving(task.id, true);
+
+    try {
+      const updatedTask = await toggleTask(task.id, !task.completed);
+      setTasks((currentTasks) => currentTasks.map((currentTask) => (
+        currentTask.id === updatedTask.id ? updatedTask : currentTask
+      )));
+      void refreshTasksRef.current?.();
+    } catch {
+      setTaskActionError("Unable to update task. Please try again.");
+    } finally {
+      setTaskSaving(task.id, false);
+    }
+  }
+
+  async function handleDelete(task) {
+    if (!window.confirm(`Delete "${task.title}"? This cannot be undone.`)) return;
+
+    setTaskActionError("");
+    setTaskSaving(task.id, true);
+
+    try {
+      await deleteTask(task.id);
+      setTasks((currentTasks) => currentTasks.filter(
+        (currentTask) => currentTask.id !== task.id,
+      ));
+      void refreshTasksRef.current?.();
+    } catch {
+      setTaskActionError("Unable to delete task. Please try again.");
+    } finally {
+      setTaskSaving(task.id, false);
     }
   }
 
@@ -72,8 +134,6 @@ export default function Dashboard({ session }) {
       setLoggingOut(false);
     }
   }
-
-  const showingCurrentUserTasks = tasksUserId === session.user.id;
 
   return (
     <main className="page">
@@ -109,21 +169,41 @@ export default function Dashboard({ session }) {
         </section>
         <section aria-labelledby="tasks-title">
           <h2 id="tasks-title">My tasks</h2>
-          {(loading || !showingCurrentUserTasks) && <p role="status">Loading tasks...</p>}
-          {!loading && showingCurrentUserTasks && loadError && (
+          {loading && <p role="status">Loading tasks...</p>}
+          {!loading && loadError && (
             <p role="alert">
               {loadError}{" "}
-              <button type="button" onClick={() => setReloadKey((key) => key + 1)}>
+              <button type="button" onClick={() => void refreshTasksRef.current?.()}>
                 Retry
               </button>
             </p>
           )}
-          {!loading && showingCurrentUserTasks && !loadError && tasks.length === 0 && <p>No tasks yet.</p>}
-          {!loading && showingCurrentUserTasks && !loadError && tasks.length > 0 && (
+          {taskActionError && <p role="alert">{taskActionError}</p>}
+          {!loading && !loadError && tasks.length === 0 && <p>No tasks yet.</p>}
+          {!loading && !loadError && tasks.length > 0 && (
             <ul>
               {tasks.map((task) => (
                 <li key={task.id}>
-                  {task.title} — {task.completed ? "Completed" : "Pending"}
+                  <span>{task.title} — {task.completed ? "Completed" : "Pending"}</span>{" "}
+                  <button
+                    type="button"
+                    onClick={() => void handleToggle(task)}
+                    disabled={savingTaskIds.has(task.id)}
+                    aria-pressed={task.completed}
+                  >
+                    {savingTaskIds.has(task.id)
+                      ? "Saving..."
+                      : task.completed
+                        ? "Mark pending"
+                        : "Mark completed"}
+                  </button>{" "}
+                  <button
+                    type="button"
+                    onClick={() => void handleDelete(task)}
+                    disabled={savingTaskIds.has(task.id)}
+                  >
+                    Delete
+                  </button>
                 </li>
               ))}
             </ul>

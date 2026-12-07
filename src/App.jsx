@@ -26,7 +26,7 @@ function App() {
 
   if (loading) return <h2>Loading...</h2>;
   if (!session) return <Login />;
-  return <Dashboard session={session} />;
+  return <Dashboard key={session.user.id} session={session} />;
 }
 
 export default App;

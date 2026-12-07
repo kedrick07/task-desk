@@ -18,3 +18,21 @@ export async function createTask(title) {
   if (error) throw error;
   return data;
 }
+
+export async function toggleTask(taskId, completed) {
+  const { data, error } = await supabase.functions.invoke("tasks", {
+    body: { action: "toggle", taskId, completed },
+  });
+
+  if (error) throw error;
+  return data;
+}
+
+export async function deleteTask(taskId) {
+  const { data, error } = await supabase.functions.invoke("tasks", {
+    body: { action: "delete", taskId },
+  });
+
+  if (error) throw error;
+  return data;
+}
