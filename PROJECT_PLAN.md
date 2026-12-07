@@ -2,7 +2,36 @@
 
 ## Scope and requirements
 
-Build a small, publicly deployed full-stack student task manager for SSE3308. No Firebase, Blaze, paid hosting, card, or cloud billing account. The lecturer allowed a free replacement stack; cloud deployment remains mandatory. This plan covers the verified lab guide (pages 2, 5–10 and 11). The final poster could not be verified: transcribe its requirements, rubric, deadlines and submission artifacts before freezing scope. Do not treat optional lab extensions as requirements.
+Build a small, publicly deployed full-stack student task manager for SSE3308. No Firebase, Blaze, paid hosting, card, or cloud billing account. The lecturer allowed a free replacement stack; cloud deployment remains mandatory. This plan covers the verified lab guide (pages 2, 5–10 and 11) and the assignment brief (see "Assignment brief" below). Do not treat optional lab extensions as requirements.
+
+## Assignment brief (checked)
+
+The brief was checked from a text conversion of the poster. It lists no deadline or submission method, so confirm both against the original poster or the lecturer. The brief names React and Firebase; this project uses the lecturer-approved free stack instead. Record the approval (message or email) outside the repo and mention it in the README.
+
+| Brief term | This project's equivalent |
+|---|---|
+| Firebase Authentication | Supabase Auth |
+| Firestore with real-time display | Postgres with private Realtime Broadcast |
+| Callable Cloud Functions | `tasks` Edge Function (`create`, `toggle`, `delete`) |
+| Firestore Security Rules | Row-level security (RLS) policies and ownership checks in the function |
+
+Rubric (10 marks):
+
+| Component | Marks |
+|---|---|
+| Authentication (registration, login, logout) | 2 |
+| Task data and real-time display | 2 |
+| Create, toggle, delete via functions | 3 |
+| Security (authentication and ownership checks) | 2 |
+| UI: layout, responsiveness, usability | 1 |
+
+Submission and demonstration:
+
+- Submit the source code and a short README with setup and deployment instructions.
+- Demonstrate with two different accounts that users cannot see or modify another student's tasks.
+- Explain how authentication, the database and the functions work together.
+
+The brief's mockups show stat cards (total, completed, pending), a greeting, a My Tasks heading and an Add Task button, a header on mobile and a sidebar on desktop. They also show an edit icon; title editing is not a stated requirement, so it stays out of scope unless the lecturer asks for it.
 
 ## MVP features
 
@@ -46,8 +75,8 @@ Validate JSON, action, UUIDs and field types; use parameterized SDK operations. 
 1. **Scaffold and deploy early.** Add Vite starter, plain CSS, `.gitignore`, README and build commands. Connect `main` to Cloudflare Pages and verify the placeholder URL in a fresh browser.
 2. **Auth and configuration.** Create Supabase Free project; add client config and auth views. Commit `.env.example` with `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` placeholders only. Set real public values locally and in Cloudflare build settings. Verify register, login, refresh and logout.
 3. **First vertical slice — complete and deployed.** The tasks table, owner-only read policy and `create` Edge Function are live. The app shows saved tasks and direct authenticated browser writes are denied.
-4. **Complete task actions and live updates — implementation ready; pending application and verification.** Apply the new private Realtime migration and redeploy the `tasks` Edge Function. Verify toggle, delete and live updates with two tabs, then run the two-account isolation checks below. No hosted changes were made as part of this phase's code work.
-5. **Verify and submit.** Run build/lint, complete the checklist below, reconcile the poster, and record the working HTTPS URL, repo and any required demo or screenshots. Document schema/function deployment and auth settings in README. Confirm the free Supabase project has not paused before grading.
+4. **Complete task actions and live updates — applied; isolation checks pending.** The private Realtime migration is applied and the updated `tasks` Edge Function is deployed. Toggle and delete work in the app. Still to verify: two-tab live sync, and the two-account isolation checks below.
+5. **Verify and submit — in progress.** UI polish (stat cards, responsive layout) is committed. Run build/lint, complete the checklist below, and record the working HTTPS URL, repo and any required demo or screenshots. Document schema/function deployment and auth settings in README. Confirm the free Supabase project has not paused before grading.
 
 ## Signup decision for the class demo
 
@@ -62,4 +91,6 @@ Supabase's default SMTP sends only to project team addresses. If the assignment 
 - [ ] Test accounts A and B cannot see each other's list or receive each other's private events; cross-owner toggle/delete fail without changing data.
 - [ ] Empty, whitespace-only and over-100-character titles are rejected server-side.
 - [ ] No server secrets, passwords or session tokens in Git, frontend bundle or logs.
-- [ ] Poster requirements and submission artifacts checked against the actual poster.
+- [x] Poster requirements and submission artifacts checked against the brief (text conversion). Deadline and submission method are not in the brief; confirm them with the lecturer.
+- [ ] Lecturer approval of the free replacement stack recorded and mentioned in the README.
+- [ ] Two-account demo rehearsed, with a short explanation of how auth, the database and the function work together.
