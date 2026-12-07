@@ -1,7 +1,7 @@
 # Student Task Manager
 
 A React and Vite Student Task Manager with Supabase email/password
-authentication. Task management will be added in a later phase.
+authentication, an owner-scoped task list, and task creation.
 
 ## Requirements
 
@@ -32,6 +32,28 @@ npm install
    redeploy so they are included in the build.
 
 Never put a Supabase secret or `service_role` key in any `VITE_` variable.
+
+## Tasks setup
+
+1. Apply `supabase/migrations/20261207000000_create_tasks.sql` to the Supabase
+   project, for example by running its SQL in the Supabase SQL Editor.
+2. Deploy the `tasks` Edge Function using the Supabase CLI. The function uses
+   the project's `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and
+   `SUPABASE_SERVICE_ROLE_KEY` server environment variables. Never expose the
+   service-role key to the browser or commit it to the repository.
+3. Sign in and create a task. The app reads tasks through the authenticated
+   Supabase client; task creation goes through the Edge Function.
+
+### Phase 3 security checks
+
+- Sign in as account A, create a task, reload, and confirm it persists.
+- Sign in as account B and confirm A's task is not returned.
+- From an authenticated browser client, try direct task insert, update, and
+  delete operations; they must be denied.
+- Try an anonymous task read and a function request without a valid user token;
+  neither may access or create task data.
+- Invoke create as A with a forged `user_id` for B; the saved task must belong
+  to A. Whitespace-only and over-100-character titles must be rejected.
 
 ## Running locally
 
