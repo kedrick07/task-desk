@@ -55,7 +55,6 @@ export default function Login({ online, sessionMessage }) {
           width="621"
           height="399"
         />
-        <p className="eyebrow">Student planner</p>
         <h1 id="login-title">Welcome</h1>
         <p className="description">Sign in or register to continue.</p>
         <p className="offline-banner" role="status" aria-live="polite" aria-atomic="true">

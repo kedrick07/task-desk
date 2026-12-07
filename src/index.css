@@ -1,12 +1,12 @@
 :root {
   --page: #101d1a;
-  --surface: rgb(249 251 248 / 64%);
-  --ink: #172722;
-  --muted: #29372f;
-  --muted-soft: #29372f;
+  --surface: rgb(249 251 248 / 52%);
+  --ink: #0b1c14;
+  --muted: #0b1c14;
+  --muted-soft: #0b1c14;
   --line: #d7e0da;
-  --brand: #123c30;
-  --brand-hover: #0f3328;
+  --brand: #071c12;
+  --brand-hover: #04160d;
   --focus: #a94321;
   --error: #8f2727;
 

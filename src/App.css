@@ -183,16 +183,7 @@ input:focus {
 
 .dashboard-shell {
   min-height: 100vh;
-  background: #f5f7fb;
-}
-
-.dashboard-sidebar {
-  display: flex;
-  flex-direction: column;
-  padding: 1rem;
-  border-bottom: 1px solid #dfe4ed;
-  color: #26344f;
-  background: #fff;
+  background: transparent;
 }
 
 .brand {
@@ -210,6 +201,19 @@ input:focus {
   object-fit: contain;
 }
 
+.brand-logo-frame {
+  display: inline-flex;
+  width: max-content;
+  align-items: center;
+  justify-content: center;
+  padding: 0.35rem;
+  border: 1px solid rgb(255 255 255 / 52%);
+  border-radius: 0.7rem;
+  background: var(--surface);
+  box-shadow: 0 0.4rem 1.2rem rgb(0 0 0 / 24%);
+  backdrop-filter: blur(4px);
+}
+
 .brand-caption {
   margin: 0;
 }
@@ -225,9 +229,8 @@ input:focus {
   grid-template-columns: auto minmax(0, 1fr) auto;
   gap: 0.65rem;
   align-items: center;
-  margin-top: 1rem;
-  padding-top: 1rem;
-  border-top: 1px solid #e7eaf0;
+  margin: 0;
+  padding: 0;
 }
 
 .account-avatar {
@@ -616,32 +619,6 @@ input:focus {
 }
 
 @media (min-width: 60rem) {
-  .dashboard-shell {
-    display: grid;
-    grid-template-columns: 15.5rem minmax(0, 1fr);
-  }
-
-  .dashboard-sidebar {
-    position: sticky;
-    top: 0;
-    height: 100vh;
-    padding: 2rem 1.25rem;
-    border-right: 1px solid #dfe4ed;
-    border-bottom: 0;
-  }
-
-  .account-panel {
-    grid-template-columns: auto minmax(0, 1fr);
-    margin-top: auto;
-    padding: 1rem 0 0;
-  }
-
-  .logout-button {
-    grid-column: 1 / -1;
-    width: 100%;
-    margin-top: 0.35rem;
-  }
-
   .dashboard-main {
     padding: 3.5rem 2.5rem 4rem;
   }
@@ -926,13 +903,6 @@ input::placeholder {
   background: transparent;
 }
 
-.dashboard-sidebar {
-  border-color: var(--line);
-  color: var(--ink);
-  background: var(--surface);
-  backdrop-filter: blur(6px) saturate(140%);
-}
-
 .brand {
   flex-wrap: wrap;
   gap: 0.5rem 0.75rem;
@@ -960,8 +930,32 @@ input::placeholder {
   font-size: 0.82rem;
 }
 
+.account-name,
+.account-email {
+  text-shadow: 0 1px 3px rgb(0 0 0 / 70%);
+}
+
+.account-name,
+.account-email {
+  color: #fff;
+}
+
 .account-panel {
-  border-color: var(--line);
+  border: 0;
+  margin-top: auto;
+}
+
+.dashboard-brand .brand-caption {
+  color: #fff;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 82%);
+}
+
+.account-copy {
+  min-width: 0;
+  padding: 0.35rem 0.5rem;
+  border-radius: 0.55rem;
+  background: rgb(5 13 10 / 58%);
+  backdrop-filter: blur(4px);
 }
 
 .account-avatar {
@@ -1032,6 +1026,15 @@ input::placeholder {
 
 .logout-button {
   min-height: 2.75rem;
+  border-color: rgb(255 255 255 / 65%);
+  background: rgb(249 251 248 / 86%);
+  backdrop-filter: blur(4px);
+}
+
+.logout-button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px rgb(18 60 48 / 90%);
 }
 
 .button-primary {
@@ -1227,14 +1230,6 @@ input::placeholder {
 }
 
 @media (max-width: 35.99rem) {
-  .dashboard-sidebar {
-    padding: 0.9rem;
-  }
-
-  .dashboard-main {
-    padding-top: 1.65rem;
-  }
-
   .brand-logo {
     width: 5.6rem;
   }
@@ -1274,13 +1269,84 @@ input::placeholder {
 }
 
 @media (min-width: 60rem) {
+  .dashboard-main {
+    padding-top: 7.5rem;
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .dashboard-shell {
+    display: block;
+  }
+
   .dashboard-sidebar {
-    padding: 2rem 1.35rem;
-    border-color: var(--line);
+    min-height: 0;
+    gap: 0.55rem;
+    padding: 0.85rem clamp(1rem, 4vw, 1.5rem);
+  }
+
+  .dashboard-brand {
+    gap: 0.75rem;
+  }
+
+  .brand-caption {
+    width: auto;
+  }
+
+  .dashboard-account {
+    padding: 0;
+  }
+
+  .account-panel {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    margin-top: 0;
+  }
+
+  .logout-button {
+    grid-column: auto;
+    width: auto;
+    margin: 0;
   }
 
   .dashboard-main {
-    padding-top: 3.5rem;
+    width: min(100%, 88rem);
+    padding: 1rem clamp(0.9rem, 3vw, 1.5rem) 3rem;
+  }
+}
+
+@media (min-width: 48rem) {
+  .dashboard-shell {
+    display: grid;
+    grid-template-columns: 12rem minmax(0, 1fr);
+    grid-template-areas: "sidebar main";
+    min-height: 100vh;
+  }
+
+  .dashboard-sidebar {
+    grid-area: sidebar;
+    display: flex;
+    min-width: 0;
+    min-height: 100vh;
+    flex-direction: column;
+    padding: 2rem 1rem;
+  }
+
+  .account-panel {
+    grid-template-columns: auto minmax(0, 1fr);
+    margin-top: auto;
+  }
+
+  .logout-button {
+    grid-column: 1 / -1;
+    width: 100%;
+    margin-top: 0.35rem;
+  }
+
+  .dashboard-main {
+    grid-area: main;
+    width: 100%;
+    max-width: 78rem;
+    padding: 3rem clamp(1.25rem, 3vw, 2.5rem) 4rem;
   }
 }
 

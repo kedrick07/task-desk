@@ -184,15 +184,16 @@ export default function Dashboard({ session, online }) {
     <div className="dashboard-shell">
       <a className="skip-link" href="#dashboard-main">Skip to main content</a>
       <aside className="dashboard-sidebar" aria-label="Account navigation">
-        <header className="brand">
-          <img
-            className="brand-logo"
-            src="/logo.png"
-            alt="Task Desk logo"
-            width="621"
-            height="399"
-          />
-          <p className="brand-caption">Student planner</p>
+        <header className="dashboard-brand brand">
+          <div className="brand-logo-frame">
+            <img
+              className="brand-logo"
+              src="/logo.png"
+              alt="Task Desk logo"
+              width="621"
+              height="399"
+            />
+          </div>
         </header>
 
         <div className="account-panel">
