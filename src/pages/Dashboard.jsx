@@ -185,11 +185,14 @@ export default function Dashboard({ session, online }) {
       <a className="skip-link" href="#dashboard-main">Skip to main content</a>
       <aside className="dashboard-sidebar" aria-label="Account navigation">
         <header className="brand">
-          <span className="brand-mark" aria-hidden="true">T</span>
-          <div>
-            <p className="brand-name">Task Desk</p>
-            <p className="brand-caption">Student planner</p>
-          </div>
+          <img
+            className="brand-logo"
+            src="/logo.png"
+            alt="Task Desk logo"
+            width="621"
+            height="399"
+          />
+          <p className="brand-caption">Student planner</p>
         </header>
 
         <div className="account-panel">

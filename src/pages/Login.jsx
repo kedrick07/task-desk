@@ -48,7 +48,14 @@ export default function Login({ online, sessionMessage }) {
   return (
     <main className="page">
       <section className="welcome-card" aria-labelledby="login-title">
-        <p className="eyebrow">Student Task Manager</p>
+        <img
+          className="auth-logo"
+          src="/logo.png"
+          alt="Task Desk logo"
+          width="621"
+          height="399"
+        />
+        <p className="eyebrow">Student planner</p>
         <h1 id="login-title">Welcome</h1>
         <p className="description">Sign in or register to continue.</p>
         <p className="offline-banner" role="status" aria-live="polite" aria-atomic="true">

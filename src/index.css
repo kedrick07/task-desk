@@ -1,12 +1,12 @@
 :root {
-  --page: #f1f4ef;
-  --surface: #fff;
+  --page: #101d1a;
+  --surface: rgb(249 251 248 / 64%);
   --ink: #172722;
-  --muted: #4b5e56;
-  --muted-soft: #53675f;
+  --muted: #29372f;
+  --muted-soft: #29372f;
   --line: #d7e0da;
-  --brand: #1e614d;
-  --brand-hover: #174a3b;
+  --brand: #123c30;
+  --brand-hover: #0f3328;
   --focus: #a94321;
   --error: #8f2727;
 
@@ -26,8 +26,6 @@ body {
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
-  background:
-    radial-gradient(ellipse at 8% 0%, rgb(213 229 216 / 68%), transparent 34rem),
-    var(--page);
+  background: var(--page);
 }
 
