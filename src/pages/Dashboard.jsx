@@ -183,43 +183,19 @@ export default function Dashboard({ session, online }) {
   return (
     <div className="dashboard-shell">
       <a className="skip-link" href="#dashboard-main">Skip to main content</a>
-      <aside className="dashboard-sidebar" aria-label="Account navigation">
-        <header className="dashboard-brand brand">
-          <div className="brand-logo-frame">
-            <img
-              className="brand-logo"
-              src="/logo.png"
-              alt="Task Desk logo"
-              width="621"
-              height="399"
-            />
-          </div>
-        </header>
-
-        <div className="account-panel">
-          <div className="account-avatar" aria-hidden="true">
-            {userName.charAt(0).toUpperCase()}
-          </div>
-          <div className="account-copy">
-            <span className="account-name">{userName}</span>
-            <span className="account-email">{session.user.email}</span>
-          </div>
-          <button
-            className="button button-secondary logout-button"
-            type="button"
-            onClick={handleLogout}
-            aria-disabled={loggingOut}
-            aria-busy={loggingOut}
-          >
-            {loggingOut ? "Logging out…" : "Log out"}
-          </button>
-          {logoutError && (
-            <p className="inline-error" role="alert" aria-live="assertive" aria-atomic="true">
-              {logoutError}
-            </p>
-          )}
+      <header className="dashboard-header">
+        <div className="brand-logo-frame">
+          <img
+            className="brand-logo"
+            src="/logo.png"
+            alt="Task Desk logo"
+            width="621"
+            height="399"
+          />
         </div>
-      </aside>
+        <h1>TaskDesk</h1>
+        <p>Where you can organise your tasks, all in one place.</p>
+      </header>
 
       <main className="dashboard-main" id="dashboard-main" tabIndex="-1">
         <p className="offline-banner" role="status" aria-live="polite" aria-atomic="true">
@@ -228,11 +204,7 @@ export default function Dashboard({ session, online }) {
             : ""}
         </p>
         <section className="dashboard-intro" aria-labelledby="dashboard-title">
-          <p className="eyebrow">Dashboard</p>
-          <h1 id="dashboard-title">Good to see you, {userName}.</h1>
-          <p className="dashboard-description">
-            Keep your study day focused, one task at a time.
-          </p>
+          <h2 id="dashboard-title">Good to see you, {userName}.</h2>
         </section>
 
         <section className="stats-grid" aria-label="Task summary">
@@ -407,6 +379,30 @@ export default function Dashboard({ session, online }) {
           </section>
         </div>
       </main>
+      <footer className="dashboard-footer">
+        <a
+          href="https://github.com/kedrick07/task-desk"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          View on GitHub
+        </a>
+        <span className="footer-email">{session.user.email}</span>
+        <button
+          className="button button-secondary logout-button"
+          type="button"
+          onClick={handleLogout}
+          aria-disabled={loggingOut}
+          aria-busy={loggingOut}
+        >
+          {loggingOut ? "Logging out…" : "Log out"}
+        </button>
+        {logoutError && (
+          <p className="inline-error" role="alert" aria-live="assertive" aria-atomic="true">
+            {logoutError}
+          </p>
+        )}
+      </footer>
     </div>
   );
 }

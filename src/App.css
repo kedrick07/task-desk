@@ -50,15 +50,6 @@
   box-shadow: 0 1.5rem 4rem rgb(28 43 70 / 8%);
 }
 
-.eyebrow {
-  margin: 0 0 1rem;
-  color: #5265c5;
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
 h1 {
   margin: 0;
   color: #182238;
@@ -182,14 +173,36 @@ input:focus {
 }
 
 .dashboard-shell {
+  display: flex;
   min-height: 100vh;
+  flex-direction: column;
+  padding: 0 clamp(0.9rem, 3vw, 1.5rem);
   background: transparent;
 }
 
-.brand {
+.dashboard-header {
   display: flex;
+  width: min(100%, 60rem);
   align-items: center;
+  flex-direction: column;
   gap: 0.75rem;
+  margin: 2rem auto 0;
+  padding: clamp(1.25rem, 4vw, 2rem);
+  border: 1px solid var(--line);
+  border-radius: 0.85rem;
+  background: var(--surface);
+  backdrop-filter: blur(6px) saturate(140%);
+  text-align: center;
+}
+
+.dashboard-header h1 {
+  font-size: clamp(2.5rem, 6vw, 3.75rem);
+}
+
+.dashboard-header p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.6;
 }
 
 .brand-logo {
@@ -214,61 +227,7 @@ input:focus {
   backdrop-filter: blur(4px);
 }
 
-.brand-caption {
-  margin: 0;
-}
-
-.brand-caption {
-  margin-top: 0.15rem;
-  color: #7a8498;
-  font-size: 0.78rem;
-}
-
-.account-panel {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: 0.65rem;
-  align-items: center;
-  margin: 0;
-  padding: 0;
-}
-
-.account-avatar {
-  display: grid;
-  width: 2.4rem;
-  height: 2.4rem;
-  border-radius: 50%;
-  color: #4357ba;
-  background: #edf0ff;
-  font-weight: 800;
-  place-items: center;
-}
-
-.account-copy {
-  min-width: 0;
-}
-
-.account-name,
-.account-email {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.account-name {
-  font-size: 0.9rem;
-  font-weight: 750;
-}
-
-.account-email {
-  margin-top: 0.15rem;
-  color: #7a8498;
-  font-size: 0.75rem;
-}
-
 .logout-button {
-  min-height: 2.4rem;
   padding: 0.5rem 0.75rem;
   font-size: 0.82rem;
 }
@@ -282,24 +241,10 @@ input:focus {
 
 .dashboard-main {
   width: 100%;
-  max-width: 78rem;
+  max-width: 60rem;
+  flex: 1;
   margin: 0 auto;
-  padding: 2rem 1rem 3rem;
-}
-
-.dashboard-intro .eyebrow {
-  margin-bottom: 0.65rem;
-}
-
-.dashboard-intro h1 {
-  max-width: 18ch;
-}
-
-.dashboard-description {
-  margin: 0.85rem 0 0;
-  color: #667187;
-  font-size: 1rem;
-  line-height: 1.6;
+  padding: 1.5rem 0 3rem;
 }
 
 .stats-grid {
@@ -611,25 +556,14 @@ input:focus {
   .task-form-row {
     grid-template-columns: minmax(0, 1fr) auto;
   }
-
-  .dashboard-main {
-    padding-right: 1.5rem;
-    padding-left: 1.5rem;
-  }
 }
 
 @media (min-width: 60rem) {
-  .dashboard-main {
-    padding: 3.5rem 2.5rem 4rem;
-  }
-
   .stats-grid {
     margin-top: 2.25rem;
   }
 
   .dashboard-content {
-    grid-template-columns: minmax(17rem, 0.8fr) minmax(0, 1.4fr);
-    align-items: start;
     margin-top: 1.25rem;
   }
 }
@@ -798,14 +732,9 @@ input::placeholder {
   content: "";
 }
 
-.eyebrow {
-  color: var(--brand);
-  font-size: 0.78rem;
-  letter-spacing: 0.14em;
-}
-
 .welcome-card h1,
-.dashboard-intro h1 {
+.dashboard-header h1,
+.dashboard-intro h2 {
   color: var(--ink);
   font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
   font-weight: 600;
@@ -816,8 +745,7 @@ input::placeholder {
   font-size: clamp(2.4rem, 8vw, 3.5rem);
 }
 
-.description,
-.dashboard-description {
+.description {
   color: var(--muted);
 }
 
@@ -903,69 +831,12 @@ input::placeholder {
   background: transparent;
 }
 
-.brand {
-  flex-wrap: wrap;
-  gap: 0.5rem 0.75rem;
-}
-
-.brand-caption {
-  width: 100%;
-  margin: 0;
-  padding-left: 0.1rem;
-  color: var(--muted);
-  font-size: 0.78rem;
-}
-
-.account-name {
-  color: var(--ink);
-}
-
-.brand-caption,
-.account-email {
-  color: var(--muted);
-}
-
-.account-email,
 .stat-note {
   font-size: 0.82rem;
 }
 
-.account-name,
-.account-email {
-  text-shadow: 0 1px 3px rgb(0 0 0 / 70%);
-}
-
-.account-name,
-.account-email {
-  color: #fff;
-}
-
-.account-panel {
-  border: 0;
-  margin-top: auto;
-}
-
-.dashboard-brand .brand-caption {
-  color: #fff;
-  text-shadow: 0 1px 3px rgb(0 0 0 / 82%);
-}
-
-.account-copy {
-  min-width: 0;
-  padding: 0.35rem 0.5rem;
-  border-radius: 0.55rem;
-  background: rgb(5 13 10 / 58%);
-  backdrop-filter: blur(4px);
-}
-
-.account-avatar {
-  color: var(--brand);
-  background: #e5efe7;
-}
-
 .dashboard-main {
   min-width: 0;
-  padding: clamp(1.5rem, 5vw, 3.5rem) clamp(0.9rem, 3vw, 2.5rem) 3rem;
 }
 
 .dashboard-intro {
@@ -977,9 +848,47 @@ input::placeholder {
   box-shadow: 0 0.65rem 1.8rem rgb(23 39 34 / 5%);
 }
 
-.dashboard-intro h1 {
-  max-width: 24ch;
-  font-size: clamp(2.1rem, 5vw, 3.35rem);
+.dashboard-intro h2 {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: clamp(1.6rem, 4vw, 2.25rem);
+}
+
+.dashboard-footer {
+  display: flex;
+  width: min(100%, 60rem);
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  margin: 0 auto 1.5rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.85rem;
+  background: var(--surface);
+  backdrop-filter: blur(6px) saturate(140%);
+}
+
+.dashboard-footer a {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  color: var(--brand);
+  font-weight: 700;
+}
+
+.dashboard-footer a:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.footer-email {
+  min-width: 0;
+  flex: 1 1 12rem;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-footer .inline-error {
+  flex-basis: 100%;
 }
 
 .stat-card,
@@ -1268,94 +1177,13 @@ input::placeholder {
   }
 }
 
-@media (min-width: 60rem) {
-  .dashboard-main {
-    padding-top: 7.5rem;
-  }
-}
-
-@media (max-width: 47.99rem) {
-  .dashboard-shell {
-    display: block;
-  }
-
-  .dashboard-sidebar {
-    min-height: 0;
-    gap: 0.55rem;
-    padding: 0.85rem clamp(1rem, 4vw, 1.5rem);
-  }
-
-  .dashboard-brand {
-    gap: 0.75rem;
-  }
-
-  .brand-caption {
-    width: auto;
-  }
-
-  .dashboard-account {
-    padding: 0;
-  }
-
-  .account-panel {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    margin-top: 0;
-  }
-
-  .logout-button {
-    grid-column: auto;
-    width: auto;
-    margin: 0;
-  }
-
-  .dashboard-main {
-    width: min(100%, 88rem);
-    padding: 1rem clamp(0.9rem, 3vw, 1.5rem) 3rem;
-  }
-}
-
-@media (min-width: 48rem) {
-  .dashboard-shell {
-    display: grid;
-    grid-template-columns: 12rem minmax(0, 1fr);
-    grid-template-areas: "sidebar main";
-    min-height: 100vh;
-  }
-
-  .dashboard-sidebar {
-    grid-area: sidebar;
-    display: flex;
-    min-width: 0;
-    min-height: 100vh;
-    flex-direction: column;
-    padding: 2rem 1rem;
-  }
-
-  .account-panel {
-    grid-template-columns: auto minmax(0, 1fr);
-    margin-top: auto;
-  }
-
-  .logout-button {
-    grid-column: 1 / -1;
-    width: 100%;
-    margin-top: 0.35rem;
-  }
-
-  .dashboard-main {
-    grid-area: main;
-    width: 100%;
-    max-width: 78rem;
-    padding: 3rem clamp(1.25rem, 3vw, 2.5rem) 4rem;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .app-backdrop {
     background: linear-gradient(135deg, #101d1a, #172820 52%, #101817);
   }
 
-  .completion-button:disabled::after {
+  .completion-button:disabled::after,
+  .completion-button[aria-disabled="true"]::after {
     animation: none;
   }
 }
