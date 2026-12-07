@@ -165,6 +165,38 @@ builds.
   origins. CORS limits browser origins but does not replace token verification
   or ownership checks.
 
+## Deployed function security checks
+
+Use two distinct test accounts in the same Supabase project. The following
+script sends real requests to the deployed function. It creates a disposable
+task with account A, tries to assign it to B, attempts cross-owner mutations as
+B, checks the results with RLS-protected reads, and attempts to delete the test
+task. A broken deployment may allow those attempted mutations. Do not use
+production accounts or real tasks. Broken title validation may also create
+invalid-title tasks; if cleanup fails, check account A and remove any test
+tasks manually.
+
+In a private Bash session, supply the function URL, the project's public
+publishable (or anon) key, and each account's current **access token**. Do not
+use a service-role key. Read tokens without echoing or placing them in shell
+history, and never store them in files or `VITE_` variables:
+
+```sh
+export TASKS_FUNCTION_URL="https://<project-ref>.supabase.co/functions/v1/tasks"
+export SUPABASE_PUBLISHABLE_KEY="<public-publishable-or-anon-key>"
+read -r -s -p "Account A access token: " TEST_TOKEN_A; echo
+read -r -s -p "Account B access token: " TEST_TOKEN_B; echo
+export TEST_TOKEN_A TEST_TOKEN_B
+node scripts/check-deployed-tasks.mjs
+unset TEST_TOKEN_A TEST_TOKEN_B
+```
+
+Each result shows the actual and expected HTTP status. The spoof and
+cross-owner checks also fail if the expected ownership or unchanged task state
+cannot be verified. The script exits nonzero on a failure; refresh expired
+tokens and rerun as needed. It does not replace the two-account Realtime,
+anonymous read, direct write, or browser CORS checks.
+
 ## Demo script
 
 Use test accounts and separate browser profiles for A and B. Do not put
