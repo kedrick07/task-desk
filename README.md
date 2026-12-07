@@ -1,114 +1,225 @@
-# Student Task Manager
+# TaskDesk
 
-A responsive task manager for students. Register or sign in with email and
-password, create tasks, mark them complete, and delete them. The task list is
-private to the signed-in user and updates in real time across that user's tabs.
-Task titles are limited to 100 characters; title editing is not part of this
-project.
+**A full-stack student task manager built with React, Supabase, and Cloudflare.**
 
-The assignment brief names Firebase. This project uses the lecturer-approved
-free replacement stack; keep the approval record outside this repository.
+TaskDesk gives students a simple place to organise their work. Users can
+register or sign in, create tasks, mark them complete, and delete them. A
+personal dashboard shows total, completed, and pending tasks; changes are
+designed to appear across the same user's open tabs without a manual refresh.
 
-## Brief terminology
+The project demonstrates a complete client-to-database workflow: authentication,
+owner-scoped data access, server-side mutations, private real-time updates, and
+deployment of a responsive frontend. It was built for the SSE3308 student task
+manager assignment using a lecturer-approved free replacement for Firebase.
+The approval record should be kept outside this repository.
 
-| Firebase term in the brief | This project's equivalent |
+- **App:** [task-desk.s-kedrick07.workers.dev](https://task-desk.s-kedrick07.workers.dev)
+- **Repository:** [github.com/kedrick07/task-desk](https://github.com/kedrick07/task-desk)
+
+## At a glance
+
+- **Accounts:** email/password registration, sign-in, session restoration, and
+  logout through Supabase Auth.
+- **Task management:** create a task, toggle its completion status, or delete it
+  after confirmation. Task titles are trimmed and limited to 100 characters.
+- **Dashboard:** a personalised greeting, task counts, an add-task form, and a
+  list of pending and completed tasks.
+- **Privacy:** task reads are restricted by database row-level security (RLS);
+  mutations go through an authenticated Edge Function.
+- **Real-time design:** private per-user change notifications prompt each open
+  tab to reload its authorised task list.
+- **Usability:** responsive layout, labelled inputs, keyboard focus indicators,
+  loading and error messages, an offline notice, and reduced-motion support.
+
+Title editing, task descriptions, due dates, and priorities are not part of
+the current scope.
+
+## Screenshots
+
+Screenshots are to be added manually. Use a test account and example tasks;
+do not include real email addresses, passwords, access tokens, or other
+private data.
+
+### Dashboard
+
+*Placeholder: add a screenshot of the dashboard with example tasks and task
+summary cards.*
+
+<!-- Replace this comment with: ![TaskDesk dashboard with example tasks](docs/screenshots/dashboard.png) -->
+
+### Sign-in and registration
+
+*Placeholder: add a screenshot of the sign-in and registration screen.*
+
+<!-- Replace this comment with: ![TaskDesk sign-in and registration screen](docs/screenshots/sign-in.png) -->
+
+## Technology stack
+
+| Technology | Role in TaskDesk |
 |---|---|
-| Firebase Authentication | Supabase Auth (email and password) |
-| Firestore with real-time display | PostgreSQL with private Supabase Realtime Broadcast |
-| Callable Cloud Functions | The `tasks` Supabase Edge Function (`create`, `toggle`, `delete`) |
-| Firestore Security Rules | PostgreSQL row-level security (RLS) and ownership checks in the Edge Function |
+| **React and JavaScript** | Build the login screen, dashboard, forms, and interactive task list. React state reflects loading, errors, task actions, and the active session. |
+| **Vite** | Runs the local development server and builds the frontend into static assets in `dist/`. |
+| **Plain CSS** | Provides the responsive layout, visual styling, focus indicators, and reduced-motion styles without a UI component library. |
+| **Supabase Auth** | Manages email/password accounts and the signed-in session. The session identifies the user for data access. |
+| **PostgreSQL and RLS** | Store tasks and enforce owner-only reads at the database level. Browser roles do not receive direct task write grants. |
+| **Supabase Edge Functions** | Run the `tasks` server-side function for creating, toggling, and deleting tasks after verifying the user's token. |
+| **Supabase Realtime** | Delivers private change signals for a user's tasks so open tabs can refetch the latest authorised data. |
+| **Cloudflare Workers static assets** | Hosts the Vite build. The repository's `wrangler.jsonc` points to `dist/` and configures single-page application fallback. |
+| **ESLint** | Checks the JavaScript and React code for lint issues. |
 
-## How it works
+No separate application server is required: the React frontend communicates
+with Supabase for authentication, data, real-time notifications, and task
+mutations.
 
-Supabase Auth issues the signed-in user's session. The browser uses that
-session with the Supabase publishable key to read `public.tasks`; PostgreSQL
-RLS restricts reads to rows whose `user_id` matches `auth.uid()`, and database
-grants deny browser writes. The browser sends create, toggle, and delete
-requests to the `tasks` Edge Function. The function verifies the access token
-with Supabase Auth, derives the owner from the verified user, and uses its
-server-only service-role key for mutations scoped to both task ID and owner.
-For live updates, a database trigger broadcasts an empty change signal on a
-private per-user topic; each open tab then refetches its tasks through the
-RLS-protected read path rather than receiving task contents over Realtime.
+### Assignment terminology
 
-## Requirements
+The assignment brief names Firebase. The lecturer-approved replacement stack
+implements the same core responsibilities as follows:
+
+| Brief terminology | TaskDesk equivalent |
+|---|---|
+| Firebase Authentication | Supabase Auth |
+| Firestore with real-time display | PostgreSQL and private Supabase Realtime Broadcast |
+| Callable Cloud Functions | The `tasks` Supabase Edge Function |
+| Firestore Security Rules | PostgreSQL RLS and Edge Function ownership checks |
+
+## How the application works
+
+```text
+Browser: React + Vite
+  |-- Sign in / restore session ----------> Supabase Auth
+  |-- Read own tasks ---------------------> PostgreSQL + RLS
+  |-- Create / toggle / delete ----------> tasks Edge Function
+  |                                           |-- Verify user with Auth
+  |                                           `-- Write owned task to PostgreSQL
+  `-- Receive private change signal <----- Supabase Realtime <----- Database trigger
+       `-- Refetch tasks through RLS
+```
+
+1. **Authentication:** Supabase Auth issues a session after sign-in. The app
+   restores the session on reload and shows the dashboard when a user is
+   signed in.
+2. **Reading tasks:** the browser uses the session and the project's public
+   publishable key to query `public.tasks`. PostgreSQL RLS allows authenticated
+   users to read only rows whose `user_id` matches their user ID.
+3. **Changing tasks:** the browser calls the `tasks` Edge Function rather than
+   writing to the table directly. The function verifies the access token,
+   derives the owner from the verified user, validates the request, and
+   performs the mutation. Toggle and delete are scoped by both task ID and
+   owner.
+4. **Refreshing other tabs:** a database trigger sends an empty change signal
+   to a private per-user Realtime topic. Tabs listening to that topic refetch
+   tasks through the same RLS-protected read path; task contents are not
+   broadcast in the notification.
+
+### Task data
+
+The `public.tasks` table stores a generated UUID, the owner's user ID, the
+title, completion status, and creation time. New tasks default to pending.
+An index on owner and creation time supports listing a user's newest tasks
+first. Database migrations define the table, constraints, permissions, and
+Realtime policies.
+
+## Security design
+
+- **Owner-only reads:** PostgreSQL RLS restricts authenticated users to their
+  own tasks; anonymous reads and direct browser task writes are not granted.
+- **Authenticated writes:** the Edge Function verifies the bearer token and
+  does not take ownership from request data. Missing and not-owned task IDs
+  return the same `404` response for toggle and delete.
+- **Private updates:** Realtime subscriptions are authorised for the matching
+  user's topic. Notifications contain a change signal, not task contents.
+- **Server-only credentials:** the function uses a service-role key in its
+  server environment. It must never be placed in frontend variables, source
+  code, screenshots, logs, or this README.
+- **CORS:** the function has an explicit local and production origin
+  allowlist. CORS is not an authorisation mechanism and does not replace token
+  verification or ownership checks.
+
+These are implemented safeguards, not a claim that every security and
+real-time scenario has been independently verified. See
+[Project status and verification](#project-status-and-verification).
+
+## Repository structure
+
+```text
+src/
+  App.jsx                    Session, online state, and page selection
+  App.css, index.css         Application and global styles
+  pages/Login.jsx            Sign-in and registration screen
+  pages/Dashboard.jsx        Dashboard and task interaction
+  lib/supabase.js            Supabase client configuration
+  lib/tasks.js               Task reads and Edge Function calls
+public/                      Logo and background video
+supabase/migrations/         Database, RLS, and Realtime SQL migrations
+supabase/functions/tasks/    Authenticated task mutation function
+scripts/                     Deployed function and direct-access checks
+wrangler.jsonc               Cloudflare static-assets configuration
+PROJECT_PLAN.md              Scope, milestones, and acceptance checklist
+```
+
+## Run locally
+
+### Prerequisites
 
 - Node.js LTS and npm
-- A Supabase project
-- A Cloudflare account for deployment
+- A Supabase project with email authentication enabled
+- The Supabase CLI if deploying the function
+- A Cloudflare account only if deploying your own frontend
 
-## Local setup
-
-1. Install dependencies:
+1. Install the locked dependencies from the repository root:
 
    ```sh
    npm ci
    ```
 
-2. Copy `.env.example` to `.env.local`.
-3. Set the two frontend variables in `.env.local`:
+2. Copy `.env.example` to `.env.local` and fill in:
 
-   | Variable | Value |
-   |---|---|
-   | `VITE_SUPABASE_URL` | Your Supabase project URL |
-   | `VITE_SUPABASE_PUBLISHABLE_KEY` | Your Supabase publishable key |
+   ```dotenv
+   VITE_SUPABASE_URL=<your-supabase-project-url>
+   VITE_SUPABASE_PUBLISHABLE_KEY=<your-supabase-publishable-key>
+   ```
 
    These are public client configuration values and are included in the
-   browser build. Never put a secret or service-role key in a `VITE_` variable.
+   browser build. Never use a secret or service-role key in a `VITE_`
+   variable. Keep `.env.local` out of Git.
 
-4. In Supabase Auth settings, enable the Email provider and configure the Site
-   URL and redirect URLs as described under [Signup and email confirmation](#signup-and-email-confirmation).
-5. Apply the database migrations and deploy the Edge Function as described
-   under [Supabase deployment](#supabase-deployment).
-6. Start the development server:
+3. Configure Supabase Auth, apply the migrations, and deploy the task function
+   as described below.
+4. Start the frontend:
 
    ```sh
    npm run dev
    ```
 
-   Vite uses `http://localhost:5173` by default.
+   Open the URL printed by Vite, normally `http://localhost:5173`. The
+   function's local CORS allowlist currently expects that exact origin.
 
-Useful local checks:
+### Available commands
 
-```sh
-npm run lint
-npm run build
-npm run preview
-```
+| Command | Purpose |
+|---|---|
+| `npm ci` | Install dependencies from the lockfile. |
+| `npm run dev` | Start the Vite development server. |
+| `npm run lint` | Run ESLint. |
+| `npm run build` | Create the production build in `dist/`. |
+| `npm run preview` | Serve the built frontend locally for preview. |
 
-## Signup and email confirmation
+## Supabase setup and deployment
 
-For the class demo, the documented signup policy is to disable **Confirm
-email** in Supabase Auth if the assignment permits unverified demo accounts.
-With confirmation disabled, students can enter the app immediately, but their
-email addresses are not verified.
-
-If confirmation is enabled, new users must confirm their email before they can
-sign in. Supabase's default SMTP is restricted to project team addresses, so
-public registration may not work for arbitrary class accounts without a
-separately configured email provider. Confirm the required policy with the
-lecturer; do not treat a pre-created demo account as a substitute for
-registration if registration is required.
-
-Set Supabase's Site URL to the deployed HTTPS URL and allow the local URL
-`http://localhost:5173` for development. Add the deployed URL to the redirect
-allowlist as well.
-
-## Supabase deployment
-
-1. Create or select the Supabase project and enable the Email Auth provider.
-2. Apply the SQL files in `supabase/migrations/` in filename order. They create
-   the tasks table, owner-only read policy and grants, plus private per-user
-   Realtime authorization and the task-change trigger. You can apply the SQL
-   through the Supabase SQL Editor.
-3. Install and authenticate the Supabase CLI, then link the local project:
+1. Create or select a Supabase project and enable the Email Auth provider.
+2. Apply the SQL files in `supabase/migrations/` in filename order, for
+   example through the Supabase SQL Editor. They create the tasks table,
+   permissions, owner-only read policy, private Realtime policy, and
+   task-change trigger.
+3. Install and authenticate the Supabase CLI, then link the project:
 
    ```sh
    supabase login
    supabase link --project-ref <PROJECT_REF>
    ```
 
-4. Deploy the function:
+4. Deploy the Edge Function:
 
    ```sh
    supabase functions deploy tasks
@@ -117,69 +228,84 @@ allowlist as well.
    The function reads `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and
    `SUPABASE_SERVICE_ROLE_KEY` from its server environment. Supabase provides
    project API values to Edge Functions. Keep the service-role key server-side;
-   never add it to `.env.local`, Cloudflare frontend variables, source code, or
-   this README.
-5. In Supabase Auth settings, set the Site URL and redirect URLs. The Edge
-   Function's current CORS allowlist permits `http://localhost:5173` and the
-   production hostname below. CORS is not an authorization control; the
-   function still verifies every user's token.
+   never add it to `.env.local` or Cloudflare frontend variables.
+5. Configure the Auth Site URL and redirect allowlist for the deployed HTTPS
+   URL and local development. The function's current CORS allowlist permits
+   `http://localhost:5173` and the production hostname linked above. If the
+   production hostname changes, update the exact allowlist and redeploy the
+   function; do not replace it with a wildcard.
+
+### Signup and email confirmation
+
+For the class demo, the documented option is to disable **Confirm email** in
+Supabase Auth if the assignment permits unverified demo accounts. Users can
+then enter immediately, but their email addresses are not verified.
+
+If confirmation is enabled, new users must confirm their email before signing
+in. Supabase's default SMTP is restricted to project team addresses, so
+registration for arbitrary class accounts may require a separately configured
+email provider. Confirm the required policy with the lecturer; a pre-created
+demo account does not replace registration if registration is required.
 
 ## Cloudflare deployment
 
-The current deployment is a Cloudflare Workers static-assets project at
-[task-desk.s-kedrick07.workers.dev](https://task-desk.s-kedrick07.workers.dev).
-The repository includes `wrangler.jsonc` with `dist` as the static asset
-directory and SPA fallback handling.
+The project is configured for Cloudflare Workers static assets, with `dist/`
+as the asset directory and SPA fallback in `wrangler.jsonc`.
 
 1. Connect the repository to the Cloudflare Workers static-assets deployment
    flow and select the `main` branch.
 2. Set the build command to `npm run build` and the output directory to `dist`.
-3. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` to the
-   Cloudflare build environment, then deploy. These values are public and will
-   be present in the frontend bundle; do not add server secrets there.
-4. Set the Supabase Auth Site URL and redirect allowlist to the deployed HTTPS
-   URL. The deployed hostname must also match the Edge Function's exact CORS
-   allowlist. If the hostname changes, update that allowlist and redeploy the
-   function; do not replace it with a wildcard.
+3. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in the
+   Cloudflare build environment. These values are public in the frontend
+   bundle; do not add server secrets there.
+4. Configure the deployed HTTPS URL in Supabase Auth and ensure it matches the
+   Edge Function's CORS allowlist.
 
-Cloudflare builds the static app from `main` on push. Deployment and hosted
-settings are managed in Cloudflare and Supabase; they are not changed by local
-builds.
+Local builds do not change hosted settings or deploy the application.
 
-## Security summary
+## Project status and verification
 
-- **Reads:** RLS permits authenticated users to select only their own rows.
-  Anonymous access is denied. Authenticated browser roles have no task write
-  grants.
-- **Writes:** all task mutations go through the Edge Function. It verifies the
-  bearer token, ignores any client-supplied owner ID, and filters toggle/delete
-  by both task ID and verified owner. Missing and not-owned task IDs return the
-  same 404 response.
-- **Realtime:** topics are private and keyed by user ID. RLS authorizes
-  subscribers only to their own topic, and broadcast payloads contain no task
-  data; clients refetch through RLS.
-- **Secrets:** the frontend uses only the Supabase URL and publishable key.
-  The service-role key must remain in the Edge Function's server environment.
-  Never commit real keys, passwords, access tokens, or `.env.local`.
-- **CORS:** the function accepts only the configured local and production
-  origins. CORS limits browser origins but does not replace token verification
-  or ownership checks.
+The task table, owner-only read policy, private Realtime migration, and task
+Edge Function have been applied or deployed according to the project plan.
+The app implements create, toggle, delete, and the responsive dashboard.
+The project remains in its verification and submission phase.
 
-## Deployed function security checks
+The following checks are still recorded as pending in
+[`PROJECT_PLAN.md`](PROJECT_PLAN.md):
 
-Use two distinct test accounts in the same Supabase project. The following
-script sends real requests to the deployed function. It creates a disposable
-task with account A, tries to assign it to B, attempts cross-owner mutations as
-B, checks the results with RLS-protected reads, and attempts to delete the test
-task. A broken deployment may allow those attempted mutations. Do not use
-production accounts or real tasks. Broken title validation may also create
-invalid-title tasks; if cleanup fails, check account A and remove any test
-tasks manually.
+- Verify registration, login, logout, and session restoration on the public
+  HTTPS app with a fresh browser.
+- Verify task persistence and same-account, two-tab updates for create, toggle,
+  and delete.
+- Verify anonymous access and direct browser writes are denied, and rehearse
+  two-account isolation for reads, mutations, and private Realtime events.
+- Verify server-side title validation, rehearse the demo, and confirm the free
+  Supabase project is active before grading.
 
-In a private Bash session, supply the function URL, the project's public
-publishable (or anon) key, and each account's current **access token**. Do not
-use a service-role key. Read tokens without echoing or placing them in shell
-history, and never store them in files or `VITE_` variables:
+Run `npm run lint` and `npm run build` after changes. A successful local build
+does not establish that the hosted app, authentication, Realtime, or security
+checks work.
+
+### Optional deployed security checks
+
+The repository includes two scripts for use against a deployed Supabase
+project:
+
+- `scripts/check-deployed-tasks.mjs` checks function validation, ownership,
+  and cross-owner mutations.
+- `scripts/check-direct-access.mjs` checks anonymous and cross-user reads and
+  attempts direct task writes.
+
+Both send real requests and create disposable tasks. A misconfigured
+deployment could allow attempted writes; cleanup may also fail. Use two
+distinct **test accounts**, never production accounts or real tasks, and check
+for leftover test data afterward. These scripts do not replace the manual
+two-tab Realtime and browser checks.
+
+In a private Bash session, provide the function URL, the public publishable
+or anon key, and each account's current access token. Do not use a service-role
+key. Read tokens without echoing or placing them in shell history; never store
+them in files or frontend variables.
 
 ```sh
 export TASKS_FUNCTION_URL="https://<project-ref>.supabase.co/functions/v1/tasks"
@@ -187,45 +313,27 @@ export SUPABASE_PUBLISHABLE_KEY="<public-publishable-or-anon-key>"
 read -r -s -p "Account A access token: " TEST_TOKEN_A; echo
 read -r -s -p "Account B access token: " TEST_TOKEN_B; echo
 export TEST_TOKEN_A TEST_TOKEN_B
+
 node scripts/check-deployed-tasks.mjs
+node scripts/check-direct-access.mjs
+
 unset TEST_TOKEN_A TEST_TOKEN_B
 ```
 
-Each result shows the actual and expected HTTP status. The spoof and
-cross-owner checks also fail if the expected ownership or unchanged task state
-cannot be verified. The script exits nonzero on a failure; refresh expired
-tokens and rerun as needed. It does not replace the two-account Realtime,
-anonymous read, direct write, or browser CORS checks.
+The scripts report results and exit nonzero on failures. Refresh expired tokens
+and rerun as needed. If cleanup is not confirmed, remove the indicated
+disposable tasks manually.
 
-## Demo script
+### Suggested demo
 
-Use test accounts and separate browser profiles for A and B. Do not put
-passwords, access tokens, or real keys in this repository or in screenshots.
-
-1. Register accounts A and B. If email confirmation is enabled, complete
-   confirmation for both accounts before signing in.
-2. Sign in as A and create two tasks with recognizable names, such as
-   `A-private-task-1` and `A-private-task-2`.
-3. Sign in as B in a separate profile. Show that neither of A's tasks appears
-   in B's list.
-4. For a cross-owner mutation check, obtain one of A's task UUIDs from the
-   Supabase table viewer. Using a test client authenticated as B, invoke the
-   `tasks` function with a `toggle` action for that UUID:
-
-   ```json
-   {
-     "action": "toggle",
-     "taskId": "<ACCOUNT_A_TASK_UUID>",
-     "completed": true
-   }
-   ```
-
-   Expect HTTP `404` with the generic `Task not found.` response. Refresh A's
-   list and confirm the task is unchanged. A cross-owner `delete` request may
-   be demonstrated instead; it should also return `404` and leave A's task
-   untouched. Keep any temporary test access token private and out of logs.
-5. Open two tabs signed in as A. Create, complete, and delete a task in the
-   first tab. Show that the second tab updates without a manual reload.
-6. Explain that the function authenticates the user, the database enforces
-   read isolation with RLS, and Realtime sends only a signal that triggers an
-   authorized refetch.
+1. Register and sign in as test account A; create example tasks and show the
+   dashboard counts.
+2. Open a second tab as A. Create, complete, and delete a task in the first
+   tab; check that the second tab updates without a manual reload.
+3. Sign in as test account B in a separate browser profile and confirm A's
+   tasks are not visible.
+4. With a test client authenticated as B, attempt to toggle or delete an A
+   task by UUID. Expect a generic `404` response and confirm that A's task
+   remains unchanged. Keep access tokens private.
+5. Explain how Auth identifies the user, RLS protects reads, the Edge Function
+   handles writes, and Realtime triggers an authorised refetch.
