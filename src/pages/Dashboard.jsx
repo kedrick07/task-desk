@@ -135,81 +135,196 @@ export default function Dashboard({ session }) {
     }
   }
 
+  const completedCount = tasks.filter((task) => task.completed).length;
+  const pendingCount = tasks.length - completedCount;
+  const userName = session.user.email?.split("@")[0] || "Student";
+
   return (
-    <main className="page">
-      <section className="welcome-card" aria-labelledby="dashboard-title">
-        <p className="eyebrow">Student Task Manager</p>
-        <h1 id="dashboard-title">Dashboard</h1>
-        <p className="description">Signed in as {session.user.email}</p>
-        {logoutError && <p role="alert">{logoutError}</p>}
-        <p>
-          <button type="button" onClick={handleLogout} disabled={loggingOut}>
-            {loggingOut ? "Logging out..." : "Logout"}
+    <div className="dashboard-shell">
+      <aside className="dashboard-sidebar" aria-label="Account navigation">
+        <header className="brand">
+          <span className="brand-mark" aria-hidden="true">T</span>
+          <div>
+            <p className="brand-name">Task Desk</p>
+            <p className="brand-caption">Student planner</p>
+          </div>
+        </header>
+
+        <div className="account-panel">
+          <div className="account-avatar" aria-hidden="true">
+            {userName.charAt(0).toUpperCase()}
+          </div>
+          <div className="account-copy">
+            <span className="account-name">{userName}</span>
+            <span className="account-email">{session.user.email}</span>
+          </div>
+          <button
+            className="button button-secondary logout-button"
+            type="button"
+            onClick={handleLogout}
+            disabled={loggingOut}
+          >
+            {loggingOut ? "Logging out..." : "Log out"}
           </button>
-        </p>
-        <section aria-labelledby="add-task-title">
-          <h2 id="add-task-title">Add a task</h2>
-          <form onSubmit={handleCreate}>
-            <p>
-              <label htmlFor="task-title">Task title</label><br />
+          {logoutError && <p className="inline-error" role="alert">{logoutError}</p>}
+        </div>
+      </aside>
+
+      <main className="dashboard-main">
+        <section className="dashboard-intro" aria-labelledby="dashboard-title">
+          <p className="eyebrow">Dashboard</p>
+          <h1 id="dashboard-title">Good to see you, {userName}.</h1>
+          <p className="dashboard-description">
+            Keep your study day focused, one task at a time.
+          </p>
+        </section>
+
+        <section className="stats-grid" aria-label="Task summary">
+          <article className="stat-card stat-total">
+            <span className="stat-label">Total tasks</span>
+            <strong className="stat-value">{tasks.length}</strong>
+            <span className="stat-note">On your list</span>
+          </article>
+          <article className="stat-card stat-completed">
+            <span className="stat-label">Completed</span>
+            <strong className="stat-value">{completedCount}</strong>
+            <span className="stat-note">Finished tasks</span>
+          </article>
+          <article className="stat-card stat-pending">
+            <span className="stat-label">Pending</span>
+            <strong className="stat-value">{pendingCount}</strong>
+            <span className="stat-note">Still to do</span>
+          </article>
+        </section>
+
+        <div className="dashboard-content">
+          <section className="panel add-task-panel" aria-labelledby="add-task-title">
+            <div className="section-heading">
+              <div>
+                <p className="section-kicker">New task</p>
+                <h2 id="add-task-title">Add Task</h2>
+              </div>
+            </div>
+            <form className="task-form" onSubmit={handleCreate}>
+              <div className="field-group">
+                <label htmlFor="task-title">What do you need to do?</label>
+                <span className="field-hint" id="task-title-hint">
+                  Keep it short and specific.
+                </span>
+              </div>
+              <div className="task-form-row">
               <input
                 id="task-title"
                 type="text"
                 maxLength={100}
                 required
+                aria-describedby={createError
+                  ? "task-title-hint task-title-error"
+                  : "task-title-hint"}
+                placeholder="e.g. Review chapter 4"
                 value={title}
                 onChange={(event) => setTitle(event.target.value)}
               />
-            </p>
-            {createError && <p role="alert">{createError}</p>}
-            <button type="submit" disabled={creating || !title.trim()}>
-              {creating ? "Saving..." : "Add task"}
-            </button>
-          </form>
-        </section>
-        <section aria-labelledby="tasks-title">
-          <h2 id="tasks-title">My tasks</h2>
-          {loading && <p role="status">Loading tasks...</p>}
-          {!loading && loadError && (
-            <p role="alert">
-              {loadError}{" "}
-              <button type="button" onClick={() => void refreshTasksRef.current?.()}>
-                Retry
-              </button>
-            </p>
-          )}
-          {taskActionError && <p role="alert">{taskActionError}</p>}
-          {!loading && !loadError && tasks.length === 0 && <p>No tasks yet.</p>}
-          {!loading && !loadError && tasks.length > 0 && (
-            <ul>
-              {tasks.map((task) => (
-                <li key={task.id}>
-                  <span>{task.title} — {task.completed ? "Completed" : "Pending"}</span>{" "}
-                  <button
-                    type="button"
-                    onClick={() => void handleToggle(task)}
-                    disabled={savingTaskIds.has(task.id)}
-                    aria-pressed={task.completed}
+                <button
+                  className="button button-primary"
+                  type="submit"
+                  disabled={creating || !title.trim()}
+                >
+                  {creating ? "Adding..." : "Add Task"}
+                </button>
+              </div>
+              {createError && (
+                <p className="inline-error" id="task-title-error" role="alert">
+                  {createError}
+                </p>
+              )}
+            </form>
+          </section>
+
+          <section className="panel tasks-panel" aria-labelledby="tasks-title">
+            <div className="section-heading tasks-heading">
+              <div>
+                <p className="section-kicker">Your schedule</p>
+                <h2 id="tasks-title">My Tasks</h2>
+              </div>
+              {!loading && !loadError && (
+                <span className="task-count" aria-label={`${tasks.length} tasks`}>
+                  {tasks.length}
+                </span>
+              )}
+            </div>
+
+            {loading && (
+              <div className="state-message loading-message" role="status">
+                <span className="loading-spinner" aria-hidden="true" />
+                <span>Loading your tasks...</span>
+              </div>
+            )}
+
+            {!loading && loadError && (
+              <div className="state-message error-message" role="alert">
+                <p>{loadError}</p>
+                <button
+                  className="button button-secondary"
+                  type="button"
+                  onClick={() => void refreshTasksRef.current?.()}
+                >
+                  Try again
+                </button>
+              </div>
+            )}
+
+            {taskActionError && (
+              <p className="task-action-error" role="alert">{taskActionError}</p>
+            )}
+
+            {!loading && !loadError && tasks.length === 0 && (
+              <div className="state-message empty-message">
+                <span className="empty-icon" aria-hidden="true">+</span>
+                <h3>Your task list is clear</h3>
+                <p>Add your first task above and give today a plan.</p>
+              </div>
+            )}
+
+            {!loading && !loadError && tasks.length > 0 && (
+              <ul className="task-list">
+                {tasks.map((task) => (
+                  <li
+                    className={`task-item${task.completed ? " task-item-completed" : ""}`}
+                    key={task.id}
                   >
-                    {savingTaskIds.has(task.id)
-                      ? "Saving..."
-                      : task.completed
-                        ? "Mark pending"
-                        : "Mark completed"}
-                  </button>{" "}
-                  <button
-                    type="button"
-                    onClick={() => void handleDelete(task)}
-                    disabled={savingTaskIds.has(task.id)}
-                  >
-                    Delete
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      </section>
-    </main>
+                    <button
+                      className="completion-button"
+                      type="button"
+                      onClick={() => void handleToggle(task)}
+                      disabled={savingTaskIds.has(task.id)}
+                      aria-pressed={task.completed}
+                      aria-label={`${task.completed ? "Mark pending" : "Mark completed"}: ${task.title}`}
+                    >
+                      <span aria-hidden="true">{task.completed ? "✓" : ""}</span>
+                    </button>
+                    <div className="task-copy">
+                      <span className="task-title">{task.title}</span>
+                      <span className="task-status">
+                        {task.completed ? "Completed" : "Pending"}
+                      </span>
+                    </div>
+                    <button
+                      className="button button-text delete-button"
+                      type="button"
+                      onClick={() => void handleDelete(task)}
+                      disabled={savingTaskIds.has(task.id)}
+                      aria-label={`Delete ${task.title}`}
+                    >
+                      {savingTaskIds.has(task.id) ? "Saving..." : "Delete"}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
+      </main>
+    </div>
   );
 }
